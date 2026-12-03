@@ -141,7 +141,7 @@ footer { text-align:center; font-size:12px; color:var(--muted); }
     </div>
     <div>
       <label for="regen">Minutes par 1 % de power</label>
-      <input id="regen" type="number" min="1" value="2">
+      <input id="regen" type="number" min="1" value="3">
     </div>
   </div>
   <p class="info">Tu peux modifier ces paramètres si les règles évoluent.</p>
@@ -169,12 +169,12 @@ function updateModulo() {
   }
 
   const r = ((n % m) + m) % m;
-  const minutes = r * 2;
+  const minutes = r * 3;
 
   $("remainder").textContent = r;
   $("wait").textContent = minutes + " min";
   $("formula").textContent =
-    `${n} % ${m} = ${r} → ${r} × 2 = ${minutes} min`;
+    `${n} % ${m} = ${r} → ${r} × 3 = ${minutes} min`;
 }
 
 function updateKu() {
