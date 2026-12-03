@@ -62,6 +62,32 @@ footer { text-align:center; font-size:12px; color:var(--muted); }
 @media(max-width:420px) {
   .grid { grid-template-columns:1fr; }
 }
+
+.claim-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.claim-card:first-child {
+  border-top: 2px solid var(--accent);
+}
+
+.claim-card:last-child {
+  border-top: 2px solid var(--green);
+}
+
+.claim-card .result span {
+  line-height: 1.5;
+  min-height: 36px;
+}
+
+@media (max-width: 480px) {
+  .claim-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -78,20 +104,31 @@ footer { text-align:center; font-size:12px; color:var(--muted); }
   <label for="number">Entier à calculer</label>
   <input id="number" type="number" step="1" value="80">
 
-  <label for="modulo">Modulo</label>
-  <input id="modulo" type="number" min="1" step="1" value="34">
-
-  <div class="grid">
+<div class="claim-grid">
+  <div class="claim-card">
+    <h3>💎 Claim normal</h3>
     <div class="result">
-      <span>Reste du modulo</span>
-      <strong class="purple" id="remainder">12</strong>
+      <span>Minutes AVANT prochain claim</span>
+      <strong id="wait">—</strong>
     </div>
     <div class="result">
-      <span>Minutes avant prochain claim</span>
-      <strong class="green" id="wait">24 min</strong>
+      <span>Minutes DEPUIS précédent claim</span>
+      <strong id="sinceClaim">—</strong>
     </div>
   </div>
-  <p class="info" id="formula">80 % 34 = 12 → 12 × 2 = 24 min</p>
+
+  <div class="claim-card">
+    <h3>✨ Demi-claim</h3>
+    <div class="result">
+      <span>Minutes AVANT prochain demi-claim</span>
+      <strong id="halfWait">—</strong>
+    </div>
+    <div class="result">
+      <span>Minutes DEPUIS demi-claim</span>
+      <strong id="sinceHalfClaim">—</strong>
+    </div>
+  </div>
+</div>
 </section>
 
 <section class="card">
@@ -155,26 +192,52 @@ footer { text-align:center; font-size:12px; color:var(--muted); }
 
 <script>
 const $ = id => document.getElementById(id);
-
+  
 function updateModulo() {
   const n = Number($("number").value);
-  const m = Number($("modulo").value);
+  const m = Number($("threshold").value);
+  const regen = Number($("regen").value);
 
-  if ($("number").value === "" || $("modulo").value === "" ||
-      !Number.isSafeInteger(n) || !Number.isSafeInteger(m) || m <= 0) {
-    $("remainder").textContent = "—";
+  if (
+    $("number").value === "" ||
+    !Number.isSafeInteger(n) ||
+    !Number.isSafeInteger(m) ||
+    m <= 0 ||
+    !Number.isFinite(regen) ||
+    regen <= 0
+  ) {
     $("wait").textContent = "—";
-    $("formula").textContent = "Saisis deux entiers valides.";
+    $("halfWait").textContent = "—";
+    $("sinceClaim").textContent = "—";
+    $("sinceHalfClaim").textContent = "—";
+    $("formula").textContent = "Vérifie les valeurs saisies.";
     return;
   }
 
+  // Claim normal
   const r = ((n % m) + m) % m;
-  const minutes = r * 3;
+  const normalRemaining = (m - r) % m;
 
-  $("remainder").textContent = r;
-  $("wait").textContent = minutes + " min";
-  $("formula").textContent =
-    `${n} % ${m} = ${r} → ${r} × 3 = ${minutes} min`;
+  // Demi-claim
+  const halfModulo = m / 2;
+  const halfR = ((n % halfModulo) + halfModulo) % halfModulo;
+  const halfRemaining = (halfModulo - halfR) % halfModulo;
+
+  // Conversion en minutes
+  const wait = normalRemaining * regen;
+  const sinceClaim = r * regen;
+
+  const halfWait = halfRemaining * regen;
+  const sinceHalfClaim = halfR * regen;
+
+  // Affichage
+  $("wait").textContent = wait + " min";
+  $("sinceClaim").textContent = sinceClaim + " min";
+
+  $("halfWait").textContent = halfWait + " min";
+  $("sinceHalfClaim").textContent = sinceHalfClaim + " min";
+
+
 }
 
 function updateKu() {
@@ -239,18 +302,16 @@ function initialize() {
   updateClock();
 }
 
-["number","modulo"].forEach(id =>
-  $(id).addEventListener("input", updateModulo)
+["number", "threshold", "regen"].forEach(id =>
+  $(id).addEventListener("input", () => {
+    updateModulo();
+    updateKu();
+  })
 );
-
-["lastKu","threshold","regen"].forEach(id =>
-  $(id).addEventListener("input", updateKu)
-);
-
 $("reset").addEventListener("click", () => {
-  $("modulo").value = 34;
   $("threshold").value = 34;
   $("regen").value = 3;
+
   updateModulo();
   updateKu();
 });
