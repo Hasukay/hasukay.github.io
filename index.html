@@ -24,7 +24,17 @@
     .open { margin-top:auto; padding-top:22px; color:var(--accent); font-weight:700; }
     .tool:nth-child(2) .open { color:var(--green); }
     footer { margin-top:24px; text-align:center; color:var(--muted); font-size:.82rem; }
-    @media(max-width:600px) { .tools { grid-template-columns:1fr; } .tool { min-height:190px; } }
+    .scripts { margin-top:42px; padding-top:30px; border-top:1px solid var(--border); }
+    .section-heading { max-width:620px; margin-bottom:18px; }
+    .section-heading h2 { margin:5px 0 6px; font-size:1.55rem; }
+    .section-heading p { margin:0; color:var(--muted); }
+    .script-list { display:grid; gap:12px; margin:0; padding:0; list-style:none; }
+    .script-item { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:18px 20px; border:1px solid var(--border); border-radius:14px; background:color-mix(in srgb,var(--panel) 94%,transparent); }
+    .script-item h3 { margin:0 0 4px; font-size:1rem; }
+    .script-item p { margin:0; color:var(--muted); font-size:.92rem; }
+    .script-item a { flex:none; color:var(--accent); font-weight:700; text-decoration:none; }
+    .script-item a:hover,.script-item a:focus-visible { text-decoration:underline; }
+    @media(max-width:600px) { .tools { grid-template-columns:1fr; } .tool { min-height:190px; } .script-item { align-items:flex-start; flex-direction:column; } }
     @media(prefers-reduced-motion:reduce) { .tool { transition:none; } }
   </style>
 </head>
@@ -49,6 +59,29 @@
         <span class="open">Ouvrir le color picker <span aria-hidden="true">→</span></span>
       </a>
     </nav>
+    <section class="scripts" aria-labelledby="scripts-title">
+      <div class="section-heading">
+        <div class="eyebrow">Pour aller plus loin</div>
+        <h2 id="scripts-title">Scripts Tampermonkey</h2>
+        <p>Des scripts communautaires à installer avec Tampermonkey pour faciliter tes échanges d’images entre Mudae et ImgChest.</p>
+      </div>
+      <ul class="script-list">
+        <li class="script-item">
+          <div>
+            <h3>ImgChest → liens Mudae</h3>
+            <p>Transforme des liens d’images ImgChest en liens utilisables dans Mudae.</p>
+          </div>
+          <a href="https://gist.github.com/Hasukay/68af82c09aadaaa0e4fbde16b47640b1" target="_blank" rel="noopener noreferrer">Voir le script <span aria-hidden="true">↗</span></a>
+        </li>
+        <li class="script-item">
+          <div>
+            <h3>Mudae → ImgChest Uploader</h3>
+            <p>Facilite l’envoi d’images depuis Mudae vers ImgChest.</p>
+          </div>
+          <a href="https://gist.github.com/Hasukay/a0f9d6ca200d3a98c085203c7760d997" target="_blank" rel="noopener noreferrer">Voir le script <span aria-hidden="true">↗</span></a>
+        </li>
+      </ul>
+    </section>
     <footer>Les outils s’ouvrent directement dans ton navigateur.</footer>
   </main>
 </body>
