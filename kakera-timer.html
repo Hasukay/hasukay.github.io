@@ -82,6 +82,10 @@ footer { text-align:center; font-size:12px; color:var(--muted); }
   min-height: 36px;
 }
 
+.alarm-controls { margin-top:12px; }
+.alarm-controls button { margin-top:0; }
+.alarm-status { min-height:20px; }
+
 @media (max-width: 480px) {
   .claim-grid {
     grid-template-columns: 1fr;
@@ -110,6 +114,11 @@ footer { text-align:center; font-size:12px; color:var(--muted); }
     <div class="result">
       <span>Minutes AVANT prochain claim</span>
       <strong id="wait">—</strong>
+      <p class="info" id="claimTime">Claim possible vers —</p>
+      <div class="alarm-controls">
+        <button id="claimAlarm" type="button">Activer l’alarme du claim</button>
+        <p class="info alarm-status" id="claimAlarmStatus" role="status" aria-live="polite"></p>
+      </div>
     </div>
     <div class="result">
       <span>Minutes DEPUIS précédent claim</span>
@@ -192,6 +201,82 @@ footer { text-align:center; font-size:12px; color:var(--muted); }
 
 <script>
 const $ = id => document.getElementById(id);
+let moduloWaitMinutes = null;
+let claimAlarmAt = null;
+let claimAlarmTimer = null;
+let alarmAudio = null;
+
+function formatClock(date) {
+  return date.toLocaleTimeString("fr-FR", { hour:"2-digit", minute:"2-digit" });
+}
+
+function updateClaimTime() {
+  if (moduloWaitMinutes === null) {
+    $("claimTime").textContent = "Claim possible vers —";
+    return;
+  }
+  $("claimTime").textContent =
+    "Claim possible vers " + formatClock(new Date(Date.now() + moduloWaitMinutes * 60000));
+}
+
+function cancelClaimAlarm(message = "Alarme annulée.") {
+  if (claimAlarmTimer !== null) clearTimeout(claimAlarmTimer);
+  claimAlarmTimer = null;
+  claimAlarmAt = null;
+  $("claimAlarm").textContent = "Activer l’alarme du claim";
+  $("claimAlarmStatus").textContent = message;
+}
+
+function playClaimAlarm() {
+  if (!alarmAudio) return;
+  const start = alarmAudio.currentTime;
+  [880, 660, 880].forEach((frequency, index) => {
+    const oscillator = alarmAudio.createOscillator();
+    const gain = alarmAudio.createGain();
+    const at = start + index * 0.28;
+    oscillator.type = "sine";
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(0.18, at + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.22);
+    oscillator.connect(gain);
+    gain.connect(alarmAudio.destination);
+    oscillator.start(at);
+    oscillator.stop(at + 0.23);
+  });
+}
+
+async function setClaimAlarm() {
+  if (claimAlarmAt !== null) {
+    cancelClaimAlarm();
+    return;
+  }
+  if (moduloWaitMinutes === null) return;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) {
+    $("claimAlarmStatus").textContent = "Le son n’est pas disponible dans ce navigateur.";
+    return;
+  }
+  try {
+    if (!alarmAudio) alarmAudio = new AudioContextClass();
+    if (alarmAudio.state === "suspended") await alarmAudio.resume();
+  } catch (error) {
+    $("claimAlarmStatus").textContent = "Impossible d’activer le son du navigateur.";
+    return;
+  }
+  claimAlarmAt = Date.now() + moduloWaitMinutes * 60000;
+  const scheduledAt = claimAlarmAt;
+  $("claimAlarm").textContent = "Annuler l’alarme";
+  $("claimAlarmStatus").textContent = "Bip prévu à " + formatClock(new Date(scheduledAt)) + ".";
+  claimAlarmTimer = setTimeout(() => {
+    if (claimAlarmAt !== scheduledAt) return;
+    claimAlarmTimer = null;
+    claimAlarmAt = null;
+    $("claimAlarm").textContent = "Activer l’alarme du claim";
+    $("claimAlarmStatus").textContent = "Le claim est disponible. L’alarme a sonné.";
+    playClaimAlarm();
+  }, Math.max(0, scheduledAt - Date.now()));
+}
   
 function updateModulo() {
   const n = Number($("number").value);
@@ -206,11 +291,13 @@ function updateModulo() {
     !Number.isFinite(regen) ||
     regen <= 0
   ) {
+    moduloWaitMinutes = null;
     $("wait").textContent = "—";
     $("halfWait").textContent = "—";
     $("sinceClaim").textContent = "—";
     $("sinceHalfClaim").textContent = "—";
-    $("formula").textContent = "Vérifie les valeurs saisies.";
+    $("claimAlarm").disabled = true;
+    updateClaimTime();
     return;
   }
 
@@ -225,6 +312,9 @@ function updateModulo() {
 
   // Conversion en minutes
   const wait = normalRemaining * regen;
+  moduloWaitMinutes = wait;
+  $("claimAlarm").disabled = false;
+  updateClaimTime();
   const sinceClaim = r * regen;
 
   const halfWait = halfRemaining * regen;
@@ -291,6 +381,7 @@ function updateClock() {
   $("clock").textContent =
     "Heure actuelle : " +
     new Date().toLocaleTimeString("fr-FR");
+  updateClaimTime();
   updateKu();
 }
 
@@ -304,11 +395,18 @@ function initialize() {
 
 ["number", "threshold", "regen"].forEach(id =>
   $(id).addEventListener("input", () => {
+    if (claimAlarmAt !== null) {
+      cancelClaimAlarm("Valeurs modifiées : règle l’alarme à nouveau.");
+    } else {
+      $("claimAlarmStatus").textContent = "";
+    }
     updateModulo();
     updateKu();
   })
 );
+$("claimAlarm").addEventListener("click", setClaimAlarm);
 $("reset").addEventListener("click", () => {
+  if (claimAlarmAt !== null) cancelClaimAlarm("Paramètres réinitialisés : règle l’alarme à nouveau.");
   $("threshold").value = 34;
   $("regen").value = 3;
 
