@@ -1,4 +1,4 @@
-﻿
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -108,86 +108,86 @@ footer { text-align:center; font-size:12px; color:var(--muted); }
 </header>
 
 <section class="card">
-  <h2>â‘  Calcul du modulo</h2>
+  <h2>① Calcul du modulo</h2>
 
-  <label for="number">Entier Ã  calculer</label>
+  <label for="number">Entier à calculer</label>
   <input id="number" type="number" step="1" value="80">
 
 <div class="claim-grid">
   <div class="claim-card">
-    <h3>ðŸ’Ž Claim normal</h3>
+    <h3>💎 Claim normal</h3>
     <div class="result">
       <span>Minutes AVANT prochain claim</span>
-      <strong id="wait">â€”</strong>
-      <p class="info" id="claimTime">Claim possible vers â€”</p>
+      <strong id="wait">—</strong>
+      <p class="info" id="claimTime">Claim possible vers —</p>
       <div class="alarm-controls">
-        <button id="claimAlarm" type="button">Activer lâ€™alarme du claim</button>
+        <button id="claimAlarm" type="button">Activer l’alarme du claim</button>
         <p class="info alarm-status" id="claimAlarmStatus" role="status" aria-live="polite"></p>
       </div>
     </div>
     <div class="result">
-      <span>Minutes DEPUIS prÃ©cÃ©dent claim</span>
-      <strong id="sinceClaim">â€”</strong>
+      <span>Minutes DEPUIS précédent claim</span>
+      <strong id="sinceClaim">—</strong>
     </div>
   </div>
 
   <div class="claim-card">
-    <h3>âœ¨ Demi-claim</h3>
+    <h3>✨ Demi-claim</h3>
     <div class="result">
       <span>Minutes AVANT prochain demi-claim</span>
-      <strong id="halfWait">â€”</strong>
+      <strong id="halfWait">—</strong>
     </div>
     <div class="result">
       <span>Minutes DEPUIS demi-claim</span>
-      <strong id="sinceHalfClaim">â€”</strong>
+      <strong id="sinceHalfClaim">—</strong>
     </div>
   </div>
 </div>
 </section>
 
 <section class="card">
-  <h2>â‘¡ Heure du dernier $ku</h2>
+  <h2>② Heure du dernier $ku</h2>
 
   <label for="lastKu">Date et heure du dernier $ku</label>
   <input id="lastKu" type="datetime-local">
 
   <div class="grid">
     <div class="result">
-      <span>Temps Ã©coulÃ©</span>
+      <span>Temps écoulé</span>
       <strong id="elapsed">0 min</strong>
     </div>
     <div class="result">
-      <span>Power rÃ©cupÃ©rÃ©</span>
+      <span>Power récupéré</span>
       <strong class="purple" id="power">0 %</strong>
     </div>
     <div class="result">
-      <span>Claims rÃ©alisables</span>
+      <span>Claims réalisables</span>
       <strong class="green" id="claims">0</strong>
     </div>
     <div class="result">
-      <span>Power restant aprÃ¨s claims</span>
+      <span>Power restant après claims</span>
       <strong id="remaining">0 %</strong>
     </div>
   </div>
 
   <div class="result">
-    <span>Temps avant le prochain claim supplÃ©mentaire</span>
+    <span>Temps avant le prochain claim supplémentaire</span>
     <strong class="green" id="nextWait">68 min</strong>
     <p class="info" id="nextTime">Calcul en cours...</p>
   </div>
 
   <p class="info" id="kuInfo">
-    Calcul basÃ© sur une rÃ©cupÃ©ration de 1 % toutes les 2 minutes
-    et un coÃ»t de 34 % par claim.
+    Calcul basé sur une récupération de 1 % toutes les 2 minutes
+    et un coût de 34 % par claim.
   </p>
 </section>
 
 <section class="card">
-  <h2>â‘¢ ParamÃ¨tres</h2>
+  <h2>③ Paramètres</h2>
 
   <div class="grid">
     <div>
-      <label for="threshold">Power nÃ©cessaire par claim (%)</label>
+      <label for="threshold">Power nécessaire par claim (%)</label>
       <input id="threshold" type="number" min="1" value="34">
     </div>
     <div>
@@ -195,12 +195,12 @@ footer { text-align:center; font-size:12px; color:var(--muted); }
       <input id="regen" type="number" min="1" value="3">
     </div>
   </div>
-  <p class="info">Tu peux modifier ces paramÃ¨tres si les rÃ¨gles Ã©voluent.</p>
-  <button id="reset">RÃ©initialiser les paramÃ¨tres</button>
+  <p class="info">Tu peux modifier ces paramètres si les règles évoluent.</p>
+  <button id="reset">Réinitialiser les paramètres</button>
 </section>
 
 <footer>
-  Mudae Kakera Calculator Â· Fonctionne entiÃ¨rement dans ton navigateur
+  Mudae Kakera Calculator · Fonctionne entièrement dans ton navigateur
 </footer>
 </main>
 
@@ -217,18 +217,18 @@ function formatClock(date) {
 
 function updateClaimTime() {
   if (moduloWaitMinutes === null) {
-    $("claimTime").textContent = "Claim possible vers â€”";
+    $("claimTime").textContent = "Claim possible vers —";
     return;
   }
   $("claimTime").textContent =
     "Claim possible vers " + formatClock(new Date(Date.now() + moduloWaitMinutes * 60000));
 }
 
-function cancelClaimAlarm(message = "Alarme annulÃ©e.") {
+function cancelClaimAlarm(message = "Alarme annulée.") {
   if (claimAlarmTimer !== null) clearTimeout(claimAlarmTimer);
   claimAlarmTimer = null;
   claimAlarmAt = null;
-  $("claimAlarm").textContent = "Activer lâ€™alarme du claim";
+  $("claimAlarm").textContent = "Activer l’alarme du claim";
   $("claimAlarmStatus").textContent = message;
 }
 
@@ -260,26 +260,26 @@ async function setClaimAlarm() {
   if (moduloWaitMinutes === null) return;
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) {
-    $("claimAlarmStatus").textContent = "Le son nâ€™est pas disponible dans ce navigateur.";
+    $("claimAlarmStatus").textContent = "Le son n’est pas disponible dans ce navigateur.";
     return;
   }
   try {
     if (!alarmAudio) alarmAudio = new AudioContextClass();
     if (alarmAudio.state === "suspended") await alarmAudio.resume();
   } catch (error) {
-    $("claimAlarmStatus").textContent = "Impossible dâ€™activer le son du navigateur.";
+    $("claimAlarmStatus").textContent = "Impossible d’activer le son du navigateur.";
     return;
   }
   claimAlarmAt = Date.now() + moduloWaitMinutes * 60000;
   const scheduledAt = claimAlarmAt;
-  $("claimAlarm").textContent = "Annuler lâ€™alarme";
-  $("claimAlarmStatus").textContent = "Bip prÃ©vu Ã  " + formatClock(new Date(scheduledAt)) + ".";
+  $("claimAlarm").textContent = "Annuler l’alarme";
+  $("claimAlarmStatus").textContent = "Bip prévu à " + formatClock(new Date(scheduledAt)) + ".";
   claimAlarmTimer = setTimeout(() => {
     if (claimAlarmAt !== scheduledAt) return;
     claimAlarmTimer = null;
     claimAlarmAt = null;
-    $("claimAlarm").textContent = "Activer lâ€™alarme du claim";
-    $("claimAlarmStatus").textContent = "Le claim est disponible. Lâ€™alarme a sonnÃ©.";
+    $("claimAlarm").textContent = "Activer l’alarme du claim";
+    $("claimAlarmStatus").textContent = "Le claim est disponible. L’alarme a sonné.";
     playClaimAlarm();
   }, Math.max(0, scheduledAt - Date.now()));
 }
@@ -298,10 +298,10 @@ function updateModulo() {
     regen <= 0
   ) {
     moduloWaitMinutes = null;
-    $("wait").textContent = "â€”";
-    $("halfWait").textContent = "â€”";
-    $("sinceClaim").textContent = "â€”";
-    $("sinceHalfClaim").textContent = "â€”";
+    $("wait").textContent = "—";
+    $("halfWait").textContent = "—";
+    $("sinceClaim").textContent = "—";
+    $("sinceHalfClaim").textContent = "—";
     $("claimAlarm").disabled = true;
     updateClaimTime();
     return;
@@ -343,7 +343,7 @@ function updateKu() {
 
   if (!lastValue || !Number.isFinite(threshold) ||
       !Number.isFinite(regen) || threshold <= 0 || regen <= 0) {
-    $("kuInfo").textContent = "VÃ©rifie la date et les paramÃ¨tres.";
+    $("kuInfo").textContent = "Vérifie la date et les paramètres.";
     return;
   }
 
@@ -351,7 +351,7 @@ function updateKu() {
   const now = new Date();
 
   if (Number.isNaN(last.getTime()) || last > now) {
-    $("kuInfo").textContent = "La date du dernier $ku ne peut pas Ãªtre dans le futur.";
+    $("kuInfo").textContent = "La date du dernier $ku ne peut pas être dans le futur.";
     return;
   }
 
@@ -372,15 +372,15 @@ function updateKu() {
   $("nextWait").textContent = minutesToNext + " min";
 
   $("nextTime").textContent =
-    "Prochain claim supplÃ©mentaire : " +
+    "Prochain claim supplémentaire : " +
     nextDate.toLocaleTimeString("fr-FR", {
       hour:"2-digit", minute:"2-digit"
     });
 
   $("kuInfo").textContent =
-    `Calcul : ${elapsedMinutes} min Ã©coulÃ©es Ã· ${regen} = ` +
-    `${recovered.toFixed(1)} % rÃ©cupÃ©rÃ©s. ` +
-    `${claims} claim(s) rÃ©alisable(s).`;
+    `Calcul : ${elapsedMinutes} min écoulées ÷ ${regen} = ` +
+    `${recovered.toFixed(1)} % récupérés. ` +
+    `${claims} claim(s) réalisable(s).`;
 }
 
 function updateClock() {
@@ -402,7 +402,7 @@ function initialize() {
 ["number", "threshold", "regen"].forEach(id =>
   $(id).addEventListener("input", () => {
     if (claimAlarmAt !== null) {
-      cancelClaimAlarm("Valeurs modifiÃ©es : rÃ¨gle lâ€™alarme Ã  nouveau.");
+      cancelClaimAlarm("Valeurs modifiées : règle l’alarme à nouveau.");
     } else {
       $("claimAlarmStatus").textContent = "";
     }
@@ -412,7 +412,7 @@ function initialize() {
 );
 $("claimAlarm").addEventListener("click", setClaimAlarm);
 $("reset").addEventListener("click", () => {
-  if (claimAlarmAt !== null) cancelClaimAlarm("ParamÃ¨tres rÃ©initialisÃ©s : rÃ¨gle lâ€™alarme Ã  nouveau.");
+  if (claimAlarmAt !== null) cancelClaimAlarm("Paramètres réinitialisés : règle l’alarme à nouveau.");
   $("threshold").value = 34;
   $("regen").value = 3;
 
