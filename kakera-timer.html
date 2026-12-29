@@ -86,6 +86,7 @@ footer { text-align:center; font-size:12px; color:var(--muted); }
   min-height: 36px;
 }
 
+.timestamp-copy { font-size:12px; padding:8px 10px; }
 .alarm-controls { margin-top:12px; }
 .alarm-controls button { margin-top:0; }
 .alarm-status { min-height:20px; }
@@ -119,6 +120,7 @@ footer { text-align:center; font-size:12px; color:var(--muted); }
     <div class="result">
       <span>Minutes AVANT prochain claim</span>
       <strong id="wait">—</strong>
+      <button class="timestamp-copy" id="copyClaimTimestamp" type="button" disabled>Copier timestamp Discord</button>
       <p class="info" id="claimTime">Claim possible vers —</p>
       <div class="alarm-controls">
         <button id="claimAlarm" type="button">Activer l’alarme du claim</button>
@@ -136,6 +138,7 @@ footer { text-align:center; font-size:12px; color:var(--muted); }
     <div class="result">
       <span>Minutes AVANT prochain demi-claim</span>
       <strong id="halfWait">—</strong>
+      <button class="timestamp-copy" id="copyHalfTimestamp" type="button" disabled>Copier timestamp Discord</button>
     </div>
     <div class="result">
       <span>Minutes DEPUIS demi-claim</span>
@@ -168,6 +171,10 @@ footer { text-align:center; font-size:12px; color:var(--muted); }
       <span>Power restant après claims</span>
       <strong id="remaining">0 %</strong>
     </div>
+    <div class="result">
+      <span>Power nécessaire par claim</span>
+      <strong id="claimPower">34 %</strong>
+    </div>
   </div>
 
   <div class="result">
@@ -185,17 +192,8 @@ footer { text-align:center; font-size:12px; color:var(--muted); }
 <section class="card">
   <h2>③ Paramètres</h2>
 
-  <div class="grid">
-    <div>
-      <label for="threshold">Power nécessaire par claim (%)</label>
-      <input id="threshold" type="number" min="1" value="34">
-    </div>
-    <div>
-      <label for="regen">Minutes par 1 % de power</label>
-      <input id="regen" type="number" min="1" value="3">
-    </div>
-  </div>
-  <p class="info">Tu peux modifier ces paramètres si les règles évoluent.</p>
+  <label for="threshold">Power nécessaire par claim (%)</label>
+  <input id="threshold" type="number" min="1" value="34">
   <button id="reset">Réinitialiser les paramètres</button>
 </section>
 
@@ -287,7 +285,7 @@ async function setClaimAlarm() {
 function updateModulo() {
   const n = Number($("number").value);
   const m = Number($("threshold").value);
-  const regen = Number($("regen").value);
+  const regen = 3;
 
   if (
     $("number").value === "" ||
@@ -303,6 +301,8 @@ function updateModulo() {
     $("sinceClaim").textContent = "—";
     $("sinceHalfClaim").textContent = "—";
     $("claimAlarm").disabled = true;
+    $("copyClaimTimestamp").disabled = true;
+    $("copyHalfTimestamp").disabled = true;
     updateClaimTime();
     return;
   }
@@ -331,6 +331,8 @@ function updateModulo() {
   $("sinceClaim").textContent = sinceClaim + " min";
 
   $("halfWait").textContent = halfWait + " min";
+  $("copyClaimTimestamp").disabled = false;
+  $("copyHalfTimestamp").disabled = false;
   $("sinceHalfClaim").textContent = sinceHalfClaim + " min";
 
 
@@ -339,7 +341,7 @@ function updateModulo() {
 function updateKu() {
   const lastValue = $("lastKu").value;
   const threshold = Number($("threshold").value);
-  const regen = Number($("regen").value);
+  const regen = 3;
 
   if (!lastValue || !Number.isFinite(threshold) ||
       !Number.isFinite(regen) || threshold <= 0 || regen <= 0) {
@@ -369,6 +371,7 @@ function updateKu() {
   $("power").textContent = recovered.toFixed(1) + " %";
   $("claims").textContent = claims;
   $("remaining").textContent = remaining.toFixed(1) + " %";
+  $("claimPower").textContent = threshold + " %";
   $("nextWait").textContent = minutesToNext + " min";
 
   $("nextTime").textContent =
@@ -399,7 +402,7 @@ function initialize() {
   updateClock();
 }
 
-["number", "threshold", "regen"].forEach(id =>
+["number", "threshold"].forEach(id =>
   $(id).addEventListener("input", () => {
     if (claimAlarmAt !== null) {
       cancelClaimAlarm("Valeurs modifiées : règle l’alarme à nouveau.");
@@ -410,11 +413,29 @@ function initialize() {
     updateKu();
   })
 );
+async function copyDiscordTimestamp(minutes, button) {
+  const timestamp = Math.floor((Date.now() + minutes * 60000) / 1000);
+  const text = `<t:${timestamp}:R>`;
+  try {
+    await navigator.clipboard.writeText(text);
+    const original = "Copier timestamp Discord";
+    button.textContent = "Copié !";
+    setTimeout(() => button.textContent = original, 1600);
+  } catch (error) {
+    button.textContent = text;
+  }
+}
+$("copyClaimTimestamp").addEventListener("click", () => {
+  if (moduloWaitMinutes !== null) copyDiscordTimestamp(moduloWaitMinutes, $("copyClaimTimestamp"));
+});
+$("copyHalfTimestamp").addEventListener("click", () => {
+  const value = Number.parseInt($("halfWait").textContent, 10);
+  if (Number.isFinite(value)) copyDiscordTimestamp(value, $("copyHalfTimestamp"));
+});
 $("claimAlarm").addEventListener("click", setClaimAlarm);
 $("reset").addEventListener("click", () => {
   if (claimAlarmAt !== null) cancelClaimAlarm("Paramètres réinitialisés : règle l’alarme à nouveau.");
   $("threshold").value = 34;
-  $("regen").value = 3;
 
   updateModulo();
   updateKu();
